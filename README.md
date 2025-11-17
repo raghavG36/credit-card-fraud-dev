@@ -1,0 +1,281 @@
+# Credit Card Fraud Detection
+
+A Data Science project to detect fraudulent credit card transactions using machine learning.
+
+## Project Structure
+
+```
+credit-card-fraud-dev/
+├── data/
+│   ├── fraudTrain.csv      # Training dataset
+│   └── fraudTest.csv       # Test dataset
+├── models/                  # Saved models (created after training)
+│   └── fraud_model.joblib
+├── load_data.py            # Data ingestion module
+├── process_data.py          # Data processing and feature engineering
+├── train_model.py           # Model training module
+├── predict.py              # Prediction module
+├── main.py                 # Main pipeline script
+├── api.py                  # REST API server
+├── requirements.txt        # Python dependencies
+└── README.md               # This file
+```
+
+## Features
+
+- **Data Ingestion**: Loads training and test data from CSV files
+- **Feature Engineering**: 
+  - Extracts datetime features (hour, day, month, cyclical encoding)
+  - Calculates distance between customer and merchant locations
+  - Handles categorical variables (merchant, category, gender, etc.)
+  - Log transformation for transaction amounts
+- **Model Training**: Random Forest classifier with balanced class weights
+- **Model Evaluation**: Comprehensive metrics including ROC AUC, confusion matrix
+- **Predictions**: Easy-to-use prediction interface for new transactions
+- **REST API**: FastAPI-based HTTP service for real-time fraud detection
+
+## Installation
+
+1. Install required dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+
+### Run Complete Pipeline
+
+To run the entire pipeline (ingestion → processing → training → evaluation):
+
+```bash
+python main.py
+```
+
+This will:
+1. Load training and test data
+2. Process and engineer features
+3. Train a Random Forest model
+4. Evaluate the model on test data
+5. Display feature importances
+6. Make sample predictions
+
+### Individual Modules
+
+#### Load Data
+```python
+from load_data import load_train_data, load_test_data
+
+train_df = load_train_data('data/fraudTrain.csv')
+test_df = load_test_data('data/fraudTest.csv')
+```
+
+#### Process Data
+```python
+from process_data import prepare_train_test
+
+X_train, y_train, X_test, y_test, feature_cols, label_encoders = prepare_train_test(
+    train_df, test_df
+)
+```
+
+#### Train Model
+```python
+from train_model import train_fraud_model
+
+model = train_fraud_model(X_train, y_train, 'models/fraud_model.joblib')
+```
+
+#### Make Predictions
+```python
+from predict import predict_fraud
+
+# Load your transaction data
+new_transactions = pd.read_csv('your_data.csv')
+
+# Make predictions
+predictions = predict_fraud(new_transactions, 'models/fraud_model.joblib')
+
+# Results include:
+# - fraud_probability: Probability of fraud (0-1)
+# - is_fraud_pred: Binary prediction (0 or 1)
+```
+
+### REST API Service
+
+The project includes a REST API to expose the fraud detection model as a web service.
+
+#### Start the API Server
+
+First, make sure you've trained the model:
+```bash
+python main.py
+```
+
+Then start the API server:
+```bash
+python api.py
+```
+
+Or using uvicorn directly:
+```bash
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+The API will be available at `http://localhost:8000`
+
+#### API Documentation
+
+Once the server is running, visit:
+- **Interactive API Docs**: http://localhost:8000/docs (Swagger UI)
+- **Alternative Docs**: http://localhost:8000/redoc (ReDoc)
+
+#### API Endpoints
+
+**Health Check**
+```bash
+GET /health
+```
+Returns the API status and whether the model is loaded.
+
+**Single Prediction**
+```bash
+POST /predict
+Content-Type: application/json
+
+{
+  "trans_date_trans_time": "2020-06-21 12:14:25",
+  "merchant": "fraud_Kirlin and Sons",
+  "category": "gas_transport",
+  "amt": 4.97,
+  "lat": 41.8781,
+  "long": -87.6298,
+  "merch_lat": 41.8781,
+  "merch_long": -87.6298,
+  "gender": "M",
+  "state": "IL",
+  "city_pop": 2695598
+}
+```
+
+Response:
+```json
+{
+  "is_fraud": false,
+  "fraud_probability": 0.0234
+}
+```
+
+**Batch Predictions**
+```bash
+POST /predict/batch
+Content-Type: application/json
+
+{
+  "transactions": [
+    {
+      "trans_date_trans_time": "2020-06-21 12:14:25",
+      "merchant": "fraud_Kirlin and Sons",
+      "category": "gas_transport",
+      "amt": 4.97,
+      "lat": 41.8781,
+      "long": -87.6298,
+      "merch_lat": 41.8781,
+      "merch_long": -87.6298
+    }
+  ],
+  "threshold": 0.5
+}
+```
+
+#### Example API Usage (Python)
+
+```python
+import requests
+
+# Single prediction
+response = requests.post(
+    "http://localhost:8000/predict",
+    json={
+        "trans_date_trans_time": "2020-06-21 12:14:25",
+        "merchant": "fraud_Kirlin and Sons",
+        "category": "gas_transport",
+        "amt": 4.97,
+        "lat": 41.8781,
+        "long": -87.6298,
+        "merch_lat": 41.8781,
+        "merch_long": -87.6298,
+        "gender": "M",
+        "state": "IL",
+        "city_pop": 2695598
+    }
+)
+result = response.json()
+print(f"Fraud: {result['is_fraud']}, Probability: {result['fraud_probability']}")
+```
+
+#### Example API Usage (cURL)
+
+```bash
+curl -X POST "http://localhost:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trans_date_trans_time": "2020-06-21 12:14:25",
+    "merchant": "fraud_Kirlin and Sons",
+    "category": "gas_transport",
+    "amt": 4.97,
+    "lat": 41.8781,
+    "long": -87.6298,
+    "merch_lat": 41.8781,
+    "merch_long": -87.6298
+  }'
+```
+
+## Model Details
+
+- **Algorithm**: Random Forest Classifier
+- **Parameters**:
+  - n_estimators: 100
+  - max_depth: 20
+  - class_weight: 'balanced' (handles imbalanced data)
+- **Features**: ~20+ engineered features including:
+  - Transaction amount (original and log-transformed)
+  - Time features (hour, day, month with cyclical encoding)
+  - Distance between customer and merchant
+  - Categorical encodings (merchant, category, gender, state, job)
+
+## Data Format
+
+The input CSV files should contain the following columns:
+- `trans_date_trans_time`: Transaction timestamp
+- `cc_num`: Credit card number
+- `merchant`: Merchant name
+- `category`: Transaction category
+- `amt`: Transaction amount
+- `first`, `last`: Customer name
+- `gender`: Customer gender
+- `street`, `city`, `state`, `zip`: Customer address
+- `lat`, `long`: Customer location coordinates
+- `merch_lat`, `merch_long`: Merchant location coordinates
+- `city_pop`: City population
+- `job`: Customer job
+- `dob`: Date of birth
+- `is_fraud`: Fraud label (0 or 1) - only required for training data
+
+## Notes
+
+- This project runs locally only (no cloud dependencies)
+- The model is saved as a joblib file for easy reuse
+- Feature engineering handles missing values and unseen categories
+- The model uses balanced class weights to handle imbalanced fraud data
+
+## Requirements
+
+- Python 3.7+
+- pandas
+- numpy
+- scikit-learn
+- joblib
+- fastapi
+- uvicorn
+- pydantic
+
