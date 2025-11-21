@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: fraud-detection-api-1
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount models directory (read-only for API)
+      - ./models:/app/models:ro
+      # Mount data directory (if needed for reference)
+      - ./data:/app/data:ro
+    environment:
+      - MODEL_PATH=models/fraud_model.joblib
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    networks:
+      - fraud-detection-network
+
+  # Training Service (optional, run on-demand)
+  training:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    container_name: fraud-detection-training
+    volumes:
+      - ./data:/app/data:rw
+      - ./models:/app/models:rw
+      - ./:/app/code:ro  # Mount code as read-only
+    environment:
+      - MODEL_PATH=models/fraud_model.joblib
+      - PYTHONUNBUFFERED=1
+    profiles:
+      - training  # Only run when explicitly requested
+    networks:
+      - fraud-detection-network
+    command: python main.py
+
+networks:
+  fraud-detection-network:
+    driver: bridge
+

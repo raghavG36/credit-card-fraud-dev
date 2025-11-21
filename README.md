@@ -279,3 +279,93 @@ The input CSV files should contain the following columns:
 - uvicorn
 - pydantic
 
+## Docker Deployment
+
+### Prerequisites
+- Docker installed on your system
+- Docker Compose (optional, for easier management)
+
+### Quick Start with Docker
+
+#### Option 1: Using Docker Compose (Recommended)
+
+1. **Start the API service:**
+```bash
+docker-compose up -d api
+```
+
+2. **Access the API:**
+- API: http://localhost:8000
+- Interactive docs: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
+
+3. **View logs:**
+```bash
+docker-compose logs -f api
+```
+
+4. **Stop the service:**
+```bash
+docker-compose down
+```
+
+#### Option 2: Using Docker directly
+
+1. **Build the image:**
+```bash
+docker build -t fraud-detection-api -f Dockerfile.api .
+```
+
+2. **Run the container:**
+```bash
+docker run -d \
+  --name fraud-api \
+  -p 8000:8000 \
+  -v $(pwd)/models:/app/models:ro \
+  -v $(pwd)/data:/app/data:ro \
+  fraud-detection-api
+```
+
+3. **Check if running:**
+```bash
+docker ps
+curl http://localhost:8000/health
+```
+
+4. **View logs:**
+```bash
+docker logs fraud-api
+```
+
+5. **Stop the container:**
+```bash
+docker stop fraud-api
+docker rm fraud-api
+```
+
+### Training with Docker
+
+**Note**: Make sure you have trained the model first (see Usage section) or the API will not have a model to load.
+
+To train the model using Docker:
+
+```bash
+# Using Docker Compose
+docker-compose --profile training run --rm training
+
+# Or using Docker directly
+docker build -t fraud-detection-train -f Dockerfile.train .
+docker run --rm \
+  -v $(pwd)/data:/app/data:rw \
+  -v $(pwd)/models:/app/models:rw \
+  fraud-detection-train
+```
+
+### Important Notes
+
+- **Model Required**: The API container requires `models/fraud_model.joblib` to exist. Train the model first or mount a pre-trained model.
+- **Data Volumes**: Data and models are mounted as volumes, so they persist on your host machine.
+- **Port**: The API runs on port 8000 by default. Change the port mapping if needed: `-p 8080:8000`
+
+For more details, see `DOCKER_IMPLEMENTATION_GUIDE.md`.
+
