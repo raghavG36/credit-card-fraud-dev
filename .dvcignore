@@ -1,0 +1,52 @@
+# DVC ignore file
+# Files and patterns to ignore in DVC
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+ENV/
+
+# Models (tracked separately)
+models/*.joblib
+models/*.pkl
+
+# MLflow runs (tracked separately)
+mlruns/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Git
+.git/
+.gitignore
+
+# MLOps registry (metadata only, not data)
+mlops/registry/metadata.json
+

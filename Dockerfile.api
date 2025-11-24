@@ -35,10 +35,9 @@ COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
 
 # Copy application code
-COPY api.py .
-COPY predict.py .
-COPY process_data.py .
-COPY load_data.py .
+COPY src/ ./src/
+COPY config/ ./config/
+COPY mlops/ ./mlops/
 
 # Create directories for data and models (will be mounted as volumes)
 RUN mkdir -p /app/data /app/models
@@ -51,5 +50,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
 # Run API server
-CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "src.fraud_detection.api.api:app", "--host", "0.0.0.0", "--port", "8000"]
 

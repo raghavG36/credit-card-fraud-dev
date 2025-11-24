@@ -1,0 +1,137 @@
+{
+  "models": {
+    "1.0.0": {
+      "version": "1.0.0",
+      "model_path": "models\\fraud_model_v1.0.0.joblib",
+      "created_at": "2025-11-21T21:19:18.571900",
+      "metrics": {
+        "roc_auc": 0.9920649227609092,
+        "accuracy": 0.9957460515116453,
+        "precision": 0.4718436616096683,
+        "recall": 0.8554778554778555,
+        "f1": 0.6082200861783228
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 20,
+        "min_samples_split": 10,
+        "min_samples_leaf": 5,
+        "class_weight": "balanced",
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": 1
+      },
+      "feature_names": [
+        "amt",
+        "amt_log",
+        "hour",
+        "day_of_week",
+        "day_of_month",
+        "month",
+        "hour_sin",
+        "hour_cos",
+        "day_sin",
+        "day_cos",
+        "distance",
+        "city_pop",
+        "gender_M",
+        "category_food_dining",
+        "category_gas_transport",
+        "category_grocery_net",
+        "category_grocery_pos",
+        "category_health_fitness",
+        "category_home",
+        "category_kids_pets",
+        "category_misc_net",
+        "category_misc_pos",
+        "category_personal_care",
+        "category_shopping_net",
+        "category_shopping_pos",
+        "category_travel",
+        "merchant_encoded",
+        "state_encoded",
+        "job_encoded"
+      ],
+      "training_data_info": {
+        "n_samples": 1296675,
+        "n_features": 29,
+        "fraud_rate": 0.005788651743883394
+      },
+      "status": "staging",
+      "description": ""
+    },
+    "1.0.1": {
+      "version": "1.0.1",
+      "model_path": "models\\fraud_model_v1.0.1.joblib",
+      "created_at": "2025-11-22T22:24:01.673933",
+      "metrics": {
+        "roc_auc": 0.9920649227609091,
+        "accuracy": 0.9957460515116453,
+        "precision": 0.4718436616096683,
+        "recall": 0.8554778554778555,
+        "f1": 0.6082200861783228
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 20,
+        "min_samples_split": 10,
+        "min_samples_leaf": 5,
+        "class_weight": "balanced",
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": 1
+      },
+      "feature_names": [
+        "amt",
+        "amt_log",
+        "hour",
+        "day_of_week",
+        "day_of_month",
+        "month",
+        "hour_sin",
+        "hour_cos",
+        "day_sin",
+        "day_cos",
+        "distance",
+        "city_pop",
+        "gender_M",
+        "category_food_dining",
+        "category_gas_transport",
+        "category_grocery_net",
+        "category_grocery_pos",
+        "category_health_fitness",
+        "category_home",
+        "category_kids_pets",
+        "category_misc_net",
+        "category_misc_pos",
+        "category_personal_care",
+        "category_shopping_net",
+        "category_shopping_pos",
+        "category_travel",
+        "merchant_encoded",
+        "state_encoded",
+        "job_encoded"
+      ],
+      "training_data_info": {
+        "n_samples": 1296675,
+        "n_features": 29,
+        "fraud_rate": 0.005788651743883394
+      },
+      "status": "staging",
+      "description": ""
+    }
+  },
+  "current_version": null,
+  "version_history": [
+    {
+      "version": "1.0.0",
+      "created_at": "2025-11-21T21:19:18.571900",
+      "status": "staging"
+    },
+    {
+      "version": "1.0.1",
+      "created_at": "2025-11-22T22:24:01.673933",
+      "status": "staging"
+    }
+  ]
+}

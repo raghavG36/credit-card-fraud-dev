@@ -7,7 +7,7 @@ import pandas as pd
 import numpy as np
 import joblib
 import os
-from process_data import process_features
+from ..features.process_data import process_features
 
 
 def load_model(model_path='models/fraud_model.joblib'):
@@ -94,7 +94,7 @@ def predict_fraud(df, model_path='models/fraud_model.joblib', threshold=0.5):
 
 if __name__ == "__main__":
     # Example usage
-    from load_data import load_test_data
+    from ..data.load_data import load_test_data
     
     # Load test data
     test_df = load_test_data()
