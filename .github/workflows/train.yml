@@ -1,0 +1,51 @@
+name: Train Model
+
+on:
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Set up DVC
+      run: |
+        dvc pull || echo "DVC pull failed, continuing..."
+    
+    - name: Train model
+      run: |
+        python scripts/main_mlops.py
+    
+    - name: Upload model artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: model-artifacts
+        path: |
+          models/
+          mlops/registry/
+        retention-days: 30
+    
+    - name: Upload MLflow runs
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: mlflow-runs
+        path: mlruns/
+        retention-days: 30
+

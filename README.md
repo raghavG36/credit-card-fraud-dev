@@ -6,19 +6,44 @@ A Data Science project to detect fraudulent credit card transactions using machi
 
 ```
 credit-card-fraud-dev/
-├── data/
+├── .github/
+│   └── workflows/          # CI/CD workflows
+│       ├── test.yml        # Automated testing
+│       └── train.yml       # Automated training
+├── config/                 # Configuration files
+│   ├── training_config.yaml
+│   ├── model_config.yaml
+│   └── load_config.py
+├── data/                   # Data files
 │   ├── fraudTrain.csv      # Training dataset
 │   └── fraudTest.csv       # Test dataset
-├── models/                  # Saved models (created after training)
-│   └── fraud_model.joblib
-├── load_data.py            # Data ingestion module
-├── process_data.py          # Data processing and feature engineering
-├── train_model.py           # Model training module
-├── predict.py              # Prediction module
-├── main.py                 # Main pipeline script
-├── api.py                  # REST API server
-├── requirements.txt        # Python dependencies
-└── README.md               # This file
+├── docs/                   # Documentation
+│   └── (various guides)
+├── logs/                   # Log files
+├── mlops/                  # MLOps components
+│   ├── mlflow_tracking.py
+│   ├── model_registry.py
+│   └── registry/
+├── models/                 # Saved models
+│   └── fraud_model_*.joblib
+├── scripts/                # Pipeline scripts
+│   ├── main.py            # Basic pipeline
+│   └── main_mlops.py      # MLOps pipeline
+├── src/                    # Source code
+│   └── fraud_detection/
+│       ├── data/          # Data loading
+│       ├── features/      # Feature engineering
+│       ├── models/        # Model training
+│       ├── prediction/    # Predictions
+│       └── api/           # REST API
+├── tests/                  # Test files
+│   ├── fixtures/
+│   └── test_*.py
+├── .gitignore
+├── env.example            # Environment variables template
+├── pyproject.toml        # Package configuration
+├── requirements.txt      # Python dependencies
+└── README.md             # This file
 ```
 
 ## Features
@@ -47,8 +72,21 @@ pip install -r requirements.txt
 
 To run the entire pipeline (ingestion → processing → training → evaluation):
 
+**Basic pipeline**:
 ```bash
-python main.py
+python scripts/main.py
+```
+
+**MLOps pipeline** (with tracking and versioning):
+```bash
+python scripts/main_mlops.py
+```
+
+**Or install as package and use scripts**:
+```bash
+pip install -e .
+fraud-train        # Basic pipeline
+fraud-train-mlops  # MLOps pipeline
 ```
 
 This will:

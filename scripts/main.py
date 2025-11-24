@@ -9,10 +9,10 @@ Orchestrates the complete fraud detection pipeline:
 """
 
 import os
-from load_data import load_train_data, load_test_data
-from process_data import prepare_train_test
-from train_model import train_fraud_model, evaluate_model, get_feature_importance
-from predict import predict_fraud
+from src.fraud_detection.data import load_train_data, load_test_data
+from src.fraud_detection.features import prepare_train_test
+from src.fraud_detection.models import train_fraud_model, evaluate_model, get_feature_importance
+from src.fraud_detection.prediction import predict_fraud
 
 
 def main():

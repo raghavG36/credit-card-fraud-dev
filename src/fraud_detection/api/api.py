@@ -7,8 +7,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import List, Optional
 import pandas as pd
-from predict import load_model, predict_fraud
-from process_data import process_features
+from ..prediction.predict import load_model, predict_fraud
+from ..features.process_data import process_features
 import joblib
 import os
 from datetime import datetime
@@ -19,7 +19,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Global model variable (loaded once at startup)
+   # Global model variable (loaded once at startup)
 model = None
 model_path = 'models/fraud_model.joblib'
 

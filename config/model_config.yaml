@@ -1,0 +1,16 @@
+# Model Configuration
+# Model-specific settings
+
+prediction:
+  default_threshold: 0.5
+  batch_size: 1000
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false
+
+monitoring:
+  enabled: false
+  log_predictions: false
+

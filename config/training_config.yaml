@@ -1,0 +1,45 @@
+# Training Configuration
+# Centralized configuration for model training
+
+model:
+  algorithm: "RandomForest"
+  parameters:
+    n_estimators: 100
+    max_depth: 20
+    min_samples_split: 10
+    min_samples_leaf: 5
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+    verbose: 1
+
+data:
+  train_path: "data/fraudTrain.csv"
+  test_path: "data/fraudTest.csv"
+  
+paths:
+  model_dir: "models"
+  model_filename: "fraud_model.joblib"
+  registry_path: "mlops/registry"
+
+evaluation:
+  metrics:
+    - "roc_auc"
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1"
+  
+  thresholds:
+    roc_auc_min: 0.95
+    accuracy_min: 0.95
+
+mlflow:
+  experiment_name: "fraud-detection"
+  tracking_uri: null  # null = local ./mlruns
+  log_artifacts: true
+
+logging:
+  level: "INFO"
+  file: "logs/training.log"
+
